@@ -13,9 +13,9 @@ export const VENUE = "Tree of Life";
  */
 export const ACCOUNT = {
   id: "host",
-  name: "Ayinde Farouq Olatunde",
+  name: "AYINDE OLATUNDE F",
   number: "9015828778",
-  banks: "OPay or Moniepoint",
+  banks: "Moniepoint",
 } as const;
 
 /** WhatsApp group invite. Empty until the host supplies a chat.whatsapp.com link. */
