@@ -26,7 +26,6 @@ import {
   VENUE,
   bookingMessage,
   digitsOnly,
-  feeRows,
   makeRef,
   naira,
   stayTotal,
@@ -290,7 +289,6 @@ export function StayPage() {
               onCopy={() => copyText(ACCOUNT.id, ACCOUNT.number)}
             />
           </div>
-          <FeeCompare amount={total} />
         </section>
         ) : null}
 
@@ -483,7 +481,6 @@ export function StayPage() {
                 onCopy={() => copyText(`pay-${ACCOUNT.id}`, ACCOUNT.number)}
               />
             </div>
-            <FeeCompare amount={booking.total} />
 
             <div className="mt-6">
               <label
@@ -688,46 +685,6 @@ function AccountCard({
         {copied ? "Copied" : "Copy account number"}
       </button>
     </article>
-  );
-}
-
-function FeeCompare({ amount }: { amount: number }) {
-  return (
-    <div className="mt-4 max-w-xl">
-      <h3 className="text-sm font-semibold">Transfer fee on {naira(amount)}</h3>
-      <p className="mt-1 text-sm text-pretty text-muted">
-        The stay price does not change. These charges come off your balance. Send with OPay and choose OPay
-        when the name matches. That is the cheaper of the two.
-      </p>
-      <ul className="mt-3 grid gap-2">
-        {feeRows(amount).map((row) => (
-          <li
-            key={row.id}
-            className={clsx(
-              "rounded-control border px-3 py-3",
-              row.cheapest ? "border-brand bg-tint" : "border-line bg-card",
-            )}
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="font-semibold">
-                {row.via}
-                {row.cheapest ? <span className="ml-2 text-sm font-semibold text-tint-ink">Lowest</span> : null}
-              </p>
-              <p className="shrink-0 tabular-nums font-semibold">{row.extra}</p>
-            </div>
-            <p className="mt-1 text-sm text-muted">
-              App fee {row.appFee}
-              {" · "}
-              stamp duty {naira(row.stamp)}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-sm text-pretty text-muted">
-        Stamp duty is the same ₦50 on both banks for a transfer of ₦10,000 or more. Moniepoint does not publish
-        a fee table, so check the amount on the app before you enter your PIN.
-      </p>
-    </div>
   );
 }
 
