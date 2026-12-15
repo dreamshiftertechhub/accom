@@ -119,6 +119,7 @@ export function StayPage() {
     }
     setError("");
     setSent(false);
+    setWhatsappOpened(false);
     if (booking) sessionStorage.setItem(STORE, JSON.stringify({ booking, sent: false }));
     setProof(file);
     setProofUrl((current) => {
@@ -141,6 +142,10 @@ export function StayPage() {
       phoneRef.current?.focus();
       return;
     }
+    if (kind === "hostel" && guests.length > 10) {
+      setError("A hostel room can accommodate up to 10 people per booking.");
+      return;
+    }
     if (kind === "hostel" && guests.some((guest) => !guest.name.trim())) {
       setError("Add every guest’s name, or remove the empty row.");
       return;
@@ -155,6 +160,7 @@ export function StayPage() {
       sharing,
       total: stayTotal(kind, guests.length),
     };
+    setWhatsappOpened(false);
     remember(next, false);
     setStep("pay");
   }
@@ -263,34 +269,12 @@ export function StayPage() {
         </section>
 
         {step === "details" ? (
-        <section className="mt-10" aria-labelledby="pay-heading">
-          <div className="max-w-2xl">
-            <h2 id="pay-heading" className="font-display text-3xl tracking-tight">
-              Pay into this account
-            </h2>
-            <p className="mt-2 text-pretty text-muted">
-              This stay is not from the YMR accommodation table. Transfer the exact total to {ACCOUNT.name} as{" "}
-              {ACCOUNT.banks}. The name on the alert must match. If it does not, do not pay.
-            </p>
-          </div>
-          <div className="mt-5 max-w-xl">
-            <AccountCard
-              banks={ACCOUNT.banks}
-              name={ACCOUNT.name}
-              number={ACCOUNT.number}
-              copied={copied === ACCOUNT.id}
-              onCopy={() => copyText(ACCOUNT.id, ACCOUNT.number)}
-            />
-          </div>
-        </section>
-        ) : null}
-
-        {step === "details" ? (
           <section id="book" className="mt-10 rounded-panel border border-line bg-card p-6">
             <h2 className="font-display text-3xl tracking-tight">Book your stay</h2>
             <p className="mt-2 max-w-xl text-pretty text-muted">
-              You get a reference for the transfer narration. After the money lands, attach the receipt. That
-              payment is what opens the accommodation group.
+              Complete your booking first to get a reference for the transfer narration. After transferring,
+              attach your receipt and send your booking details on WhatsApp. The team will verify payment and
+              confirm your group access.
             </p>
             <form className="mt-6" onSubmit={submit} noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -384,10 +368,11 @@ export function StayPage() {
                   <button
                     type="button"
                     className="mt-3 inline-flex h-11 items-center gap-2 rounded-control border border-line px-4 text-sm font-semibold hover:bg-paper"
-                    onClick={() => setGuests((rows) => [...rows, { name: "", gender: "Male" }])}
+                    disabled={guests.length >= 10}
+                onClick={() => setGuests((rows) => rows.length >= 10 ? rows : [...rows, { name: "", gender: "Male" }])}
                   >
                     <Plus className="size-4" aria-hidden />
-                    Add another person
+                    {guests.length >= 10 ? "Maximum 10 people" : "Add another person"}
                   </button>
                 </div>
               ) : (
@@ -444,7 +429,7 @@ export function StayPage() {
             <p className="mt-2 max-w-xl text-pretty text-muted">
               Pay {naira(booking.total)} to {ACCOUNT.name} ({ACCOUNT.banks}) and put{" "}
               <span className="font-semibold text-ink">{booking.ref}</span> in the narration. Attach the receipt.
-              Once it is sent, you can join the group.
+              Your booking is confirmed after the team verifies the payment.
             </p>
 
             <div className="mt-5 grid gap-4 rounded-control bg-paper p-4 sm:grid-cols-2">
@@ -483,7 +468,7 @@ export function StayPage() {
                 <Upload className="size-5 text-brand" aria-hidden />
                 <span className="mt-3 font-semibold">Attach payment receipt</span>
                 <span className="mt-1 max-w-sm text-sm text-muted">
-                  Screenshot or photo of the transfer to {ACCOUNT.name}. Sending it unlocks the group.
+                  Screenshot or photo of the transfer to {ACCOUNT.name}. The team will verify it before confirming your booking.
                 </span>
               </label>
               <input
