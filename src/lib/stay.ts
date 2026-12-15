@@ -14,7 +14,7 @@ export const VENUE = "Tree of Life";
 export const ACCOUNT = {
   id: "host",
   name: "AYINDE OLATUNDE F",
-  number: "9015828778",
+  number: "5270197697",
   banks: "Moniepoint",
 } as const;
 
