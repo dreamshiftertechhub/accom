@@ -58,6 +58,7 @@ export function StayPage() {
   const [error, setError] = useState("");
   const [booking, setBooking] = useState<Booking | null>(null);
   const [sent, setSent] = useState(false);
+  const [whatsappOpened, setWhatsappOpened] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [proof, setProof] = useState<File | null>(null);
   const [proofUrl, setProofUrl] = useState<string | null>(null);
@@ -168,30 +169,22 @@ export function StayPage() {
     }
   }
 
-  async function sendReceipt() {
+  function sendReceipt() {
     if (!booking) return;
     if (!proof) {
-      setError("Attach your payment receipt, then send it.");
+      setError("Attach your payment receipt, then continue to WhatsApp.");
       return;
     }
     setError("");
     const text = bookingMessage(booking);
-    const payload = { title: `Tree of Life receipt ${booking.ref}`, text, files: [proof] };
-    try {
-      if (navigator.canShare?.(payload)) {
-        await navigator.share(payload);
-        remember(booking, true);
-        return;
-      }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied("msg");
-    } catch {
-      setError("Could not open WhatsApp. Copy the booking and send the receipt yourself.");
-    }
+    const whatsappNumber = "2349015828778";
+    const whatsappUrl = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(text);
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    setWhatsappOpened(true);
+  }
+
+  function confirmReceiptSent() {
+    if (!booking || !whatsappOpened) return;
     remember(booking, true);
   }
 
@@ -521,10 +514,10 @@ export function StayPage() {
                 type="button"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-control bg-brand px-5 font-semibold text-on-brand transition-colors duration-150 hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!proof}
-                onClick={() => void sendReceipt()}
+                onClick={sendReceipt}
               >
                 <MessageCircle className="size-4" aria-hidden />
-                Send receipt on WhatsApp
+                Open WhatsApp to send receipt
               </button>
               <button
                 type="button"
@@ -535,9 +528,19 @@ export function StayPage() {
               </button>
             </div>
             <p className="mt-3 text-sm text-muted">
-              On a phone, the receipt image goes with the message. On a computer, attach the same screenshot in
-              WhatsApp.
+              WhatsApp will open a chat with the accommodation contact and fill in your booking details. Attach
+              the receipt image in that chat and press Send. The receipt image is not attached automatically.
             </p>
+
+            {whatsappOpened && !sent ? (
+              <button
+                type="button"
+                className="mt-4 inline-flex h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold hover:bg-paper"
+                onClick={confirmReceiptSent}
+              >
+                I have sent the receipt on WhatsApp
+              </button>
+            ) : null}
 
             {sent ? (
               <section ref={groupRef} className="rise mt-6 rounded-panel bg-tint p-5" aria-labelledby="group-heading">
@@ -545,11 +548,11 @@ export function StayPage() {
                   <ShieldCheck className="mt-1 size-5 shrink-0 text-tint-ink" aria-hidden />
                   <div>
                     <h3 id="group-heading" className="font-display text-2xl tracking-tight text-tint-ink">
-                      Payment in. Join the group.
+                      Receipt marked as sent.
                     </h3>
                     <p className="mt-2 max-w-xl text-pretty text-sm text-ink">
-                      Reference {booking.ref} is paid to {ACCOUNT.name}. You can join the Tree of Life
-                      accommodation group.
+                      You marked receipt {booking.ref} as sent. The accommodation team still needs to verify
+                      your payment before your booking is confirmed.
                     </p>
                     {GROUP_LINK ? (
                       <button
